@@ -3,7 +3,7 @@ Contributors: mrs-dev
 Tags: delivery, route, openstreetmap, leaflet, nominatim, osrm
 Requires at least: 6.0
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 
 == Description ==
@@ -27,6 +27,11 @@ Die externen Dienste können IP-Adressen und Anfrageinformationen nach ihren jew
 4. Unter Delivery Time > Einstellungen die Standardwerte prüfen.
 
 == Changelog ==
+= 1.5.0 =
+* Rechner auch für nicht angemeldete Besucher nutzbar (abschaltbar unter Einstellungen). Speichern bleibt angemeldeten Benutzern vorbehalten; der Button ist für alle sichtbar, für Besucher aber gesperrt.
+* Besucher sind bei Suche (150) und Route (60) pro 10 Minuten begrenzt.
+* Oberfläche überarbeitet: Suchergebnisse brechen um, Karte füllt die Spaltenhöhe, Speichern-Zeile und "Neue Berechnung" neu gestaltet, Buttons unabhängig vom Theme.
+
 = 1.4.0 =
 * PDF-Import: Zustellbuch-PDF hochladen, Adressen werden gelesen und gesucht; gleiche Adressen werden zusammengefasst und die Zeit mit der Menge multipliziert.
 * Beim Speichern im Frontend wird ein PDF (Zusammenfassung, Kartenübersicht, Adressliste) erstellt und heruntergeladen. Im Dashboard und auf dem Server werden keine PDFs gespeichert.

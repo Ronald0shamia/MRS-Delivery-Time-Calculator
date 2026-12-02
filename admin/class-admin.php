@@ -233,6 +233,9 @@ class MRS_DTC_Admin {
                     <tr><th><label for="mrs-s6">Länderfilter für die Suche</label></th>
                         <td><input id="mrs-s6" type="text" class="small-text" placeholder="de,ch" name="<?php echo esc_attr($o); ?>[country_codes]" value="<?php echo esc_attr($s['country_codes']); ?>">
                             <p class="description">Optional: ISO-Ländercodes, durch Komma getrennt (z. B. de,ch). Leer = alle Länder.</p></td></tr>
+                    <tr><th>Öffentliche Nutzung</th>
+                        <td><label><input type="checkbox" value="1" name="<?php echo esc_attr($o); ?>[public_access]" <?php checked(1, (int) $s['public_access']); ?>> Rechner auch für nicht angemeldete Besucher freigeben</label>
+                            <p class="description">Besucher können Adressen suchen, Routen berechnen und PDFs einlesen. Speichern bleibt angemeldeten Benutzern vorbehalten. Suchanfragen werden über Ihren Server an Nominatim und den Routing-Dienst weitergegeben; Besucher sind dabei auf 150 Suchen und 60 Routen pro 10 Minuten begrenzt (die IP-Adresse wird dafür nur gehasht und höchstens 10 Minuten zwischengespeichert).</p></td></tr>
                     <tr><th>Deinstallation</th>
                         <td><label><input type="checkbox" value="1" name="<?php echo esc_attr($o); ?>[delete_on_uninstall]" <?php checked(1, (int) $s['delete_on_uninstall']); ?>> Alle Berechnungen und Einstellungen beim Löschen des Plugins entfernen</label></td></tr>
                 </table>

@@ -26,6 +26,7 @@ class MRS_DTC_Frontend {
         wp_localize_script('mrs-dtc-frontend', 'MRS_DTC', [
             'restUrl' => esc_url_raw(rest_url(MRS_DTC_REST_API::NS . '/')),
             'nonce' => wp_create_nonce('wp_rest'),
+            'canSave' => self::can_save(),
             'libs' => [
                 'pdfjs' => MRS_DTC_URL . 'assets/vendor/pdfjs/pdf.min.js',
                 'pdfjsWorker' => MRS_DTC_URL . 'assets/vendor/pdfjs/pdf.worker.min.js',
@@ -134,6 +135,13 @@ class MRS_DTC_Frontend {
         return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . ($icons[$mode] ?? '') . '</svg>';
     }
 
+    /**
+     * Speichern ist angemeldeten Benutzern vorbehalten; alle anderen Funktionen sind (je nach Einstellung) öffentlich.
+     */
+    public static function can_save(): bool {
+        return is_user_logged_in() && current_user_can(MRS_DTC_REST_API::capability());
+    }
+
     public static function shortcode(): string {
         return self::render('new', 0);
     }
@@ -142,10 +150,16 @@ class MRS_DTC_Frontend {
      * @param string $mode new|edit|view
      */
     public static function render(string $mode = 'new', int $calculation_id = 0): string {
-        if (!is_user_logged_in() || !current_user_can(MRS_DTC_REST_API::capability())) {
+        $can_save = self::can_save();
+        if (!$can_save && !MRS_DTC_Settings::get('public_access')) {
             return '<p class="mrs-dtc-notice-box">Bitte melden Sie sich an, um den Zustellzeit-Rechner zu verwenden.</p>';
         }
         $mode = in_array($mode, ['new', 'edit', 'view'], true) ? $mode : 'new';
+        if (!$can_save) { // Besucher können weder gespeicherte Berechnungen öffnen noch bearbeiten.
+            $mode = 'new';
+            $calculation_id = 0;
+        }
+        $login_url = wp_login_url((string) (get_permalink() ?: home_url('/')));
         self::enqueue_assets();
 
         ob_start(); ?>
@@ -153,10 +167,12 @@ class MRS_DTC_Frontend {
             <noscript><p class="mrs-dtc-notice-box">Für den Rechner wird JavaScript benötigt.</p></noscript>
 
             <div class="mrs-dtc-header">
-                <h2>Zustellzeit berechnen</h2>
-                <p>Adressen hinzufügen, Route berechnen und die berechnete Zustellzeit dokumentieren.</p>
+                <div class="mrs-dtc-header-text">
+                    <h2>Zustellzeit berechnen</h2>
+                    <p>Adressen hinzufügen, Route berechnen und die berechnete Zustellzeit dokumentieren.</p>
+                </div>
                 <div class="mrs-dtc-load" data-load-wrap>
-                    <button type="button" class="mrs-dtc-button" data-action="new">Neue Berechnung</button>
+                    <button type="button" class="mrs-dtc-button mrs-dtc-new" data-action="new"><span aria-hidden="true">+</span> Neue Berechnung</button>
                 </div>
             </div>
 
@@ -242,9 +258,12 @@ class MRS_DTC_Frontend {
             </div>
 
             <div class="mrs-dtc-actions mrs-dtc-save-row">
-                <button type="button" class="mrs-dtc-button mrs-dtc-primary mrs-dtc-save" data-action="save" disabled>Berechnung speichern</button>
-                <?php if ($mode === 'new') : ?>
-                    <label class="mrs-dtc-pdfopt"><input type="checkbox" data-pdf-on-save checked> Beim Speichern ein PDF (Adressen und Kartenübersicht) erstellen</label>
+                <?php // Der Button ist für alle sichtbar, aber nur für angemeldete Benutzer klickbar. ?>
+                <button type="button" class="mrs-dtc-button mrs-dtc-primary mrs-dtc-save" data-action="save" disabled<?php echo $can_save ? '' : ' aria-disabled="true" title="' . esc_attr__('Nur für angemeldete Benutzer', 'mrs-delivery-time') . '"'; ?>>Berechnung speichern</button>
+                <?php if ($can_save && $mode === 'new') : ?>
+                    <label class="mrs-dtc-pdfopt"><input type="checkbox" data-pdf-on-save checked> <span>Beim Speichern ein PDF (Adressen und Kartenübersicht) erstellen</span></label>
+                <?php elseif (!$can_save) : ?>
+                    <p class="mrs-dtc-login-hint">Speichern und PDF-Erstellung sind nur für angemeldete Benutzer möglich. <a href="<?php echo esc_url($login_url); ?>">Jetzt anmelden</a> &ndash; alle anderen Funktionen können Sie ohne Anmeldung nutzen.</p>
                 <?php endif; ?>
             </div>
 

@@ -20,6 +20,7 @@ class MRS_DTC_Settings {
             'routing_url_car'     => 'https://routing.openstreetmap.de/routed-car/route/v1/driving',
             'map_zoom'            => 15,
             'country_codes'       => '',
+            'public_access'       => 1,
             'delete_on_uninstall' => 0,
         ];
     }
@@ -83,6 +84,7 @@ class MRS_DTC_Settings {
             'routing_url_car'     => self::clean_url($input['routing_url_car'] ?? '', $d['routing_url_car']),
             'map_zoom'            => min(19, max(3, absint($input['map_zoom'] ?? $d['map_zoom']))),
             'country_codes'       => trim($codes, ','),
+            'public_access'       => empty($input['public_access']) ? 0 : 1,
             'delete_on_uninstall' => empty($input['delete_on_uninstall']) ? 0 : 1,
         ];
     }

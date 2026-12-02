@@ -11,7 +11,7 @@
 .mrs-dtc * { box-sizing: border-box; }
 .mrs-dtc-header { margin-bottom: 18px; }
 .mrs-dtc-header h2 { margin: 0 0 6px; font-size: 28px; }
-.mrs-dtc-header p { margin: 0; color: #fff; }
+.mrs-dtc-header p { margin: 0; color: #646970; }
 .mrs-dtc-grid { display: grid; grid-template-columns: minmax(320px, .85fr) minmax(400px, 1.5fr); gap: 18px; }
 .mrs-dtc-panel,.mrs-dtc-map-panel,.mrs-dtc-summary,.mrs-dtc-notice {
     border: 1px solid var(--mrs-dtc-border);
@@ -153,5 +153,93 @@
 .mrs-dtc-check input { margin-top:3px; }
 .mrs-dtc-import-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 .mrs-dtc-qty { display:inline-block; margin-left:4px; padding:0 6px; border-radius:10px; background:#2271b1; color:#fff; font-size:12px; font-weight:600; line-height:18px; vertical-align:1px; }
-.mrs-dtc-pdfopt { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:14px; cursor:pointer; color:#fff; }
+.mrs-dtc-pdfopt { display:flex; align-items:center; gap:8px; margin-top:12px; font-size:14px; cursor:pointer; }
 .mrs-dtc.is-importing .mrs-dtc-list-panel, .mrs-dtc.is-importing .mrs-dtc-save-row, .mrs-dtc.is-importing [data-search-field] { opacity:.55; pointer-events:none; }
+
+/* ---- 1.5.0: Layout-Feinschliff (theme-fest, hohe Spezifität) ---- */
+.mrs-dtc .mrs-dtc-grid { align-items:stretch; }
+.mrs-dtc .mrs-dtc-grid > * { min-width:0; }
+
+/* Eingabefelder: Checkboxen nicht auf volle Breite ziehen */
+.mrs-dtc input[type="checkbox"] { width:auto; padding:0; min-height:0; }
+
+/* Buttons: Farben nicht vom Theme (Link-/Buttonfarbe) abhängig machen */
+.mrs-dtc .mrs-dtc-button { color:var(--mrs-dtc-text); background:#fff; border:1px solid #8c8f94; font:inherit; font-weight:600; line-height:1.2; text-decoration:none; box-shadow:none; }
+.mrs-dtc .mrs-dtc-button:hover:not(:disabled) { background:#f0f0f1; color:var(--mrs-dtc-text); }
+.mrs-dtc .mrs-dtc-primary { background:var(--mrs-dtc-primary); border-color:var(--mrs-dtc-primary); color:#fff; }
+.mrs-dtc .mrs-dtc-primary:hover:not(:disabled) { background:#135e96; border-color:#135e96; color:#fff; }
+.mrs-dtc .mrs-dtc-button:focus-visible { outline:3px solid #2271b1; outline-offset:2px; }
+
+/* Kopfbereich: Titel links, "Neue Berechnung" rechts daneben */
+.mrs-dtc .mrs-dtc-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px 20px; }
+.mrs-dtc .mrs-dtc-header-text { flex:1 1 320px; min-width:0; }
+.mrs-dtc .mrs-dtc-load { margin-top:0; }
+.mrs-dtc .mrs-dtc-new { display:inline-flex; align-items:center; gap:8px; color:var(--mrs-dtc-primary); border-color:var(--mrs-dtc-primary); }
+.mrs-dtc .mrs-dtc-new:hover:not(:disabled) { background:#e8f1f8; color:#135e96; }
+.mrs-dtc .mrs-dtc-new span { display:grid; place-items:center; width:20px; height:20px; border-radius:50%; background:var(--mrs-dtc-primary); color:#fff; font-size:16px; line-height:1; }
+
+/* Suchergebnisse: umbrechen statt abschneiden, klar als "Hinzufügen" erkennbar */
+.mrs-dtc .mrs-dtc-results { grid-template-columns:minmax(0,1fr); }
+.mrs-dtc .mrs-dtc-result { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-width:0; padding:10px 12px; background:#fff; border:1px solid var(--mrs-dtc-border); border-radius:8px; color:var(--mrs-dtc-text); font:inherit; line-height:1.35; text-align:left; white-space:normal; overflow-wrap:anywhere; cursor:pointer; box-shadow:none; }
+.mrs-dtc .mrs-dtc-result:hover,.mrs-dtc .mrs-dtc-result:focus-visible { background:#f6fbff; border-color:var(--mrs-dtc-primary); }
+.mrs-dtc .mrs-dtc-result-main { display:flex; flex-direction:column; min-width:0; }
+.mrs-dtc .mrs-dtc-result-main strong { font-weight:600; }
+.mrs-dtc .mrs-dtc-result-main small { margin-top:2px; font-size:12px; color:#646970; }
+.mrs-dtc .mrs-dtc-result-add { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#e8f1f8; color:var(--mrs-dtc-primary); font-size:18px; font-weight:700; line-height:1; }
+.mrs-dtc .mrs-dtc-result:hover .mrs-dtc-result-add,.mrs-dtc .mrs-dtc-result:focus-visible .mrs-dtc-result-add { background:var(--mrs-dtc-primary); color:#fff; }
+
+/* Karte: füllt die Höhe der linken Spalte, keine leere Fläche mehr darunter */
+.mrs-dtc .mrs-dtc-map-panel { position:relative; align-self:stretch; min-height:480px; overflow:hidden; }
+.mrs-dtc .mrs-dtc-map-panel .mrs-dtc-map { position:absolute; inset:0; width:100%; height:auto; min-height:0; border-radius:0; }
+
+/* Speichern-Zeile als Karte: Button, PDF-Option bzw. Anmelde-Hinweis sauber nebeneinander */
+.mrs-dtc .mrs-dtc-save-row { display:flex; flex-wrap:wrap; align-items:center; gap:12px 24px; margin-top:18px; padding:16px 18px; background:#fff; border:1px solid var(--mrs-dtc-border); border-radius:10px; color:var(--mrs-dtc-text); }
+.mrs-dtc .mrs-dtc-pdfopt { display:flex; align-items:center; gap:10px; flex:1 1 260px; margin:0; font-size:14px; line-height:1.4; color:var(--mrs-dtc-text); cursor:pointer; }
+.mrs-dtc .mrs-dtc-pdfopt input { flex:none; width:18px; height:18px; margin:0; }
+.mrs-dtc .mrs-dtc-login-hint { flex:1 1 260px; margin:0; font-size:14px; line-height:1.45; color:#50575e; }
+.mrs-dtc .mrs-dtc-login-hint a { color:var(--mrs-dtc-primary); font-weight:600; text-decoration:underline; }
+.mrs-dtc .mrs-dtc-save:disabled { opacity:.55; }
+.mrs-dtc .mrs-dtc-save[aria-disabled="true"]:disabled { background:#8c8f94; border-color:#8c8f94; opacity:.75; }
+
+@media (max-width: 900px) {
+    .mrs-dtc .mrs-dtc-map-panel { height:55vh; min-height:320px; }
+    .mrs-dtc .mrs-dtc-header { align-items:flex-start; }
+    .mrs-dtc .mrs-dtc-save-row { flex-direction:column; align-items:stretch; }
+    .mrs-dtc .mrs-dtc-save { width:100%; }
+    .mrs-dtc .mrs-dtc-pdfopt,.mrs-dtc .mrs-dtc-login-hint { flex:0 0 auto; }
+}
+
+/* ---- 1.5.0 (2): Feinschliff nach Layout-Test ---- */
+/* Alter Sticky-Rest (top:16px) verschob die Karte nach unten */
+.mrs-dtc .mrs-dtc-map-panel { top:auto; }
+
+/* Adresszeile in zwei Zeilen: oben Adresse + Aktionen, darunter die Sekunden. So bleibt Platz für den Straßennamen. */
+.mrs-dtc .mrs-dtc-address-item { grid-template-columns:20px 28px minmax(0,1fr) auto; grid-template-areas:"handle num main actions" ". . sec sec"; row-gap:6px; }
+.mrs-dtc .mrs-dtc-handle { grid-area:handle; }
+.mrs-dtc .mrs-dtc-address-number { grid-area:num; }
+.mrs-dtc .mrs-dtc-address-main { grid-area:main; }
+.mrs-dtc .mrs-dtc-seconds { grid-area:sec; justify-self:start; }
+.mrs-dtc .mrs-dtc-item-actions { grid-area:actions; }
+.mrs-dtc .mrs-dtc-address-main strong { font-size:15px; }
+.mrs-dtc.is-readonly .mrs-dtc-address-item { grid-template-columns:28px minmax(0,1fr); grid-template-areas:"num main" ". sec"; }
+.mrs-dtc .mrs-dtc-item-actions button { color:var(--mrs-dtc-text); font:inherit; line-height:1; padding:0; }
+.mrs-dtc .mrs-dtc-item-actions button:hover:not(:disabled) { background:var(--mrs-dtc-bg); }
+.mrs-dtc .mrs-dtc-item-actions button:disabled { opacity:.35; cursor:not-allowed; }
+
+/* Kopfzeile und Meldungen auch auf dunklen Seiten gut lesbar */
+.mrs-dtc .mrs-dtc-header p { color:inherit; opacity:.8; }
+.mrs-dtc .mrs-dtc-message:not(:empty) { margin-top:14px; padding:10px 14px; background:#fff; border:1px solid var(--mrs-dtc-border); border-left:4px solid #8c8f94; border-radius:8px; color:var(--mrs-dtc-text); }
+.mrs-dtc .mrs-dtc-message.error:not(:empty) { border-left-color:#b32d2e; color:#8a1f20; }
+.mrs-dtc .mrs-dtc-message.success:not(:empty) { border-left-color:#008a20; color:#0a5a1d; }
+
+@media (max-width: 600px) {
+    .mrs-dtc .mrs-dtc-address-item { grid-template-columns:20px 26px minmax(0,1fr) auto; }
+    .mrs-dtc .mrs-dtc-address-item .mrs-dtc-seconds,.mrs-dtc .mrs-dtc-address-item .mrs-dtc-item-actions { grid-column:auto; }
+    .mrs-dtc .mrs-dtc-address-item .mrs-dtc-seconds { grid-area:sec; }
+    .mrs-dtc .mrs-dtc-address-item .mrs-dtc-item-actions { grid-area:actions; }
+    .mrs-dtc.is-readonly .mrs-dtc-address-item { grid-template-columns:26px minmax(0,1fr); }
+}
+
+/* ---- 1.5.0 (3): Schriftfarbe: Kopfbereich folgt dem Theme, Karten behalten dunkle Schrift auf hellem Grund ---- */
+.mrs-dtc { color:inherit; }
+.mrs-dtc .mrs-dtc-panel,.mrs-dtc .mrs-dtc-map-panel,.mrs-dtc .mrs-dtc-summary,.mrs-dtc .mrs-dtc-notice,.mrs-dtc .mrs-dtc-save-row { color:var(--mrs-dtc-text); }

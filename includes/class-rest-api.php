@@ -20,16 +20,20 @@ class MRS_DTC_REST_API {
     public static function register_routes(): void {
         $perm = [__CLASS__, 'can_use'];
 
+        // Adresssuche und Routenberechnung dürfen auch Besucher nutzen (Einstellung "Öffentliche Nutzung").
+        // Speichern, Lesen und Löschen von Berechnungen bleibt angemeldeten Benutzern vorbehalten.
+        $public = [__CLASS__, 'can_use_public'];
+
         register_rest_route(self::NS, '/geocode', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [__CLASS__, 'geocode'],
-            'permission_callback' => $perm,
+            'permission_callback' => $public,
         ]);
 
         register_rest_route(self::NS, '/route', [
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => [__CLASS__, 'route'],
-            'permission_callback' => $perm,
+            'permission_callback' => $public,
         ]);
 
         register_rest_route(self::NS, '/calculations', [
@@ -62,6 +66,46 @@ class MRS_DTC_REST_API {
                 'permission_callback' => $perm,
             ],
         ]);
+    }
+
+    public static function can_use_public() {
+        if (current_user_can(self::capability()) || MRS_DTC_Settings::get('public_access')) {
+            return true;
+        }
+        return new WP_Error('forbidden', 'Bitte melden Sie sich an, um diese Funktion zu nutzen.', ['status' => rest_authorization_required_code()]);
+    }
+
+    /**
+     * Schutz der öffentlichen Endpunkte: Besucher dürfen nur begrenzt oft anfragen, damit niemand über
+     * diese Website den Nominatim-/Routing-Dienst belasten kann. Angemeldete Benutzer sind nicht begrenzt.
+     * Die IP-Adresse wird nur gesalzen gehasht und höchstens 10 Minuten im Zähler gespeichert.
+     *
+     * @return true|WP_Error
+     */
+    private static function rate_limit(string $bucket, int $max, int $window = 600) {
+        if (current_user_can(self::capability())) {
+            return true;
+        }
+        $max = (int) apply_filters('mrs_dtc_guest_limit', $max, $bucket);
+        if ($max <= 0) {
+            return true;
+        }
+
+        $ip = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '';
+        $ip = (string) apply_filters('mrs_dtc_client_ip', $ip);
+        $key = 'mrs_dtc_rl_' . $bucket . '_' . md5($ip . wp_salt());
+
+        $now = time();
+        $data = get_transient($key);
+        if (!is_array($data) || ($now - (int) ($data['t'] ?? 0)) >= $window) {
+            $data = ['n' => 0, 't' => $now];
+        }
+        if ((int) $data['n'] >= $max) {
+            return new WP_Error('rate_limited', 'Zu viele Anfragen. Bitte versuchen Sie es in ein paar Minuten erneut oder melden Sie sich an.', ['status' => 429]);
+        }
+        $data['n'] = (int) $data['n'] + 1;
+        set_transient($key, $data, max(1, $window - ($now - (int) $data['t'])));
+        return true;
     }
 
     public static function can_use() {
@@ -174,6 +218,11 @@ class MRS_DTC_REST_API {
             return rest_ensure_response(['results' => $cached]);
         }
 
+        $limit = self::rate_limit('geo', 150);
+        if (is_wp_error($limit)) {
+            return $limit;
+        }
+
         $args = ['format' => 'jsonv2', 'addressdetails' => 1, 'limit' => 8, 'accept-language' => 'de'];
         if ($street !== '') {
             $args['street'] = $street; // Nominatim: "<Hausnummer> <Straße>"
@@ -275,6 +324,11 @@ class MRS_DTC_REST_API {
         $cached = get_transient($cache_key);
         if (is_array($cached)) {
             return rest_ensure_response($cached);
+        }
+
+        $limit = self::rate_limit('route', 60);
+        if (is_wp_error($limit)) {
+            return $limit;
         }
 
         $distance = 0.0;

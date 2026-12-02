@@ -8,6 +8,8 @@
     const defaultSettings = MRS_DTC.settings || {};
     const mode = root.dataset.mode || 'new'; // new | edit | view
     const readonly = mode === 'view';
+    // Besucher dürfen alles nutzen, außer zu speichern (der Button bleibt sichtbar, ist aber gesperrt).
+    const canSave = !!MRS_DTC.canSave;
     const $ = (selector) => root.querySelector(selector);
 
     /* ---------- REST ---------- */
@@ -92,6 +94,8 @@
     map.on('mouseout', () => map.scrollWheelZoom.disable());
     setTimeout(() => map.invalidateSize(), 250);
     window.addEventListener('resize', () => map.invalidateSize());
+    // Die Karte füllt die Spaltenhöhe; ändert sich diese (Ergebnisliste, Import-Panel), Kartengröße nachziehen.
+    if (window.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe($('#mrs-dtc-map'));
 
     const markerLayer = L.layerGroup().addTo(map);
 
@@ -213,7 +217,7 @@
         }
 
         updateModeButtons();
-        $('[data-action="save"]').disabled = readonly || state.addresses.length < 1;
+        $('[data-action="save"]').disabled = readonly || !canSave || state.addresses.length < 1;
         recalculate();
     }
 
@@ -372,11 +376,18 @@
             }
             setStatus('');
 
-            $('[data-results]').innerHTML = data.results.map((r, i) => `
-                <button type="button" class="mrs-dtc-result" data-result-index="${i}">
-                    ${escapeHtml(r.display_name)}
-                </button>
-            `).join('');
+            $('[data-results]').innerHTML = data.results.map((r, i) => {
+                const parts = String(r.display_name || '').split(',');
+                const first = parts.shift().trim();
+                return `
+                <button type="button" class="mrs-dtc-result" data-result-index="${i}" aria-label="${escapeHtml(r.display_name)}">
+                    <span class="mrs-dtc-result-main">
+                        <strong>${escapeHtml(first)}</strong>
+                        <small>${escapeHtml(parts.join(',').trim())}</small>
+                    </span>
+                    <span class="mrs-dtc-result-add" aria-hidden="true">+</span>
+                </button>`;
+            }).join('');
 
             $('[data-results]').querySelectorAll('[data-result-index]').forEach(btn => {
                 btn.addEventListener('click', () => addAddress(data.results[Number(btn.dataset.resultIndex)]));
@@ -460,7 +471,7 @@
     }
 
     async function save() {
-        if (readonly || importing() || !state.addresses.length) return;
+        if (readonly || !canSave || importing() || !state.addresses.length) return;
         const button = $('[data-action="save"]');
         button.disabled = true;
 
@@ -495,7 +506,7 @@
         } catch (error) {
             setMessage(error.message || S.saveError, 'error');
         } finally {
-            button.disabled = readonly || state.addresses.length < 1;
+            button.disabled = readonly || !canSave || state.addresses.length < 1;
         }
     }
 
